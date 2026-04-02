@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ОЦБК - Система кодирования цифр</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        header p {
+            opacity: 0.9;
+            font-size: 1.1em;
+        }
+        .tabs {
+            display: flex;
+            background: #f5f5f5;
+            border-bottom: 2px solid #ddd;
+        }
+        .tab-btn {
+            flex: 1;
+            padding: 15px 20px;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            color: #555;
+            transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+        }
+        .tab-btn:hover {
+            background: #e8e8e8;
+        }
+        .tab-btn.active {
+            background: white;
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+        .tab-content {
+            display: none;
+            padding: 30px;
+            animation: fadeIn 0.3s;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+        }
+        .table-container {
+            overflow-x: auto;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        th {
+            background: #667eea;
+            color: white;
+            font-weight: 600;
+        }
+        tr:hover {
+            background: #f5f5f5;
+        }
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        input[type="text"], input[type="number"] {
+            flex: 1;
+            min-width: 200px;
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1.1em;
+            transition: border-color 0.3s;
+        }
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        button {
+            padding: 12px 25px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        button:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        button.secondary {
+            background: #6c757d;
+        }
+        button.secondary:hover {
+            background: #5a6268;
+        }
+        .result-box {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            padding: 20px;
+            min-height: 200px;
+            font-family: 'Consolas', monospace;
+            white-space: pre-wrap;
+            overflow-x: auto;
+        }
+        .options-group {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            font-size: 1em;
+        }
+        .checkbox-label input {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+        .trainer-controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .task-display {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 1.5em;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+        .stats {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 1.1em;
+        }
+        .result-correct {
+            color: #28a745;
+            font-weight: bold;
+        }
+        .result-wrong {
+            color: #dc3545;
+            font-weight: bold;
+        }
+        .help-section {
+            line-height: 1.8;
+        }
+        .help-section h3 {
+            color: #667eea;
+            margin-top: 20px;
+            margin-bottom: 10px;
+        }
+        .help-section ul {
+            margin-left: 20px;
+            margin-bottom: 15px;
+        }
+        .info-note {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin-top: 20px;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📊 ОЦБК</h1>
+            <p>Основная Численно-Буквенная Кодировка — гибридная мнемосистема</p>
+        </header>
+
+        <div class="tabs">
+            <button class="tab-btn active" onclick="showTab('table')">📊 Таблица</button>
+            <button class="tab-btn" onclick="showTab('encode')">🔢 Кодирование</button>
+            <button class="tab-btn" onclick="showTab('decode')">🔤 Декодирование</button>
+            <button class="tab-btn" onclick="showTab('trainer')">🏋️ Тренажёр</button>
+            <button class="tab-btn" onclick="showTab('help')">❓ Помощь</button>
+        </div>
+
+        <!-- Вкладка Таблица -->
+        <div id="table" class="tab-content active">
+            <h2>Таблица ОЦБК</h2>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Цифра</th>
+                            <th>Колонка 1 (Интуитивная)</th>
+                            <th>Колонка 2 (Компенсационная)</th>
+                            <th>Якорь памяти</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ocbk-table-body">
+                    </tbody>
+                </table>
+            </div>
+            <div class="info-note">
+                💡 <strong>Примечание:</strong> Высокочастотные буквы (Н, Р, С, Т, Л, В, К) сочетаются с низко- и среднечастотными 
+                (Ф, Ц, Щ, Ж, Х, Г, Б). Это увеличивает вероятность образования слогов типа СГ-ГС или СГС.
+            </div>
+        </div>
+
+        <!-- Вкладка Кодирование -->
+        <div id="encode" class="tab-content">
+            <h2>Кодирование чисел в буквы</h2>
+            <div class="input-group">
+                <input type="text" id="encode-input" placeholder="Введите число (например: 863)" />
+                <button onclick="doEncode()">Закодировать</button>
+                <button class="secondary" onclick="clearEncode()">Очистить</button>
+            </div>
+            <div class="options-group">
+                <label class="checkbox-label">
+                    <input type="checkbox" id="use-col1" checked />
+                    Использовать Колонку 1 (Интуитивную)
+                </label>
+                <label class="checkbox-label">
+                    <input type="checkbox" id="use-col2" checked />
+                    Использовать Колонку 2 (Компенсационную)
+                </label>
+            </div>
+            <h3>Результат:</h3>
+            <div class="result-box" id="encode-result">Здесь появится результат кодирования...</div>
+        </div>
+
+        <!-- Вкладка Декодирование -->
+        <div id="decode" class="tab-content">
+            <h2>Декодирование букв в числа</h2>
+            <div class="input-group">
+                <input type="text" id="decode-input" placeholder="Введите текст (например: школа жизни)" />
+                <button onclick="doDecode()">Декодировать</button>
+                <button class="secondary" onclick="clearDecode()">Очистить</button>
+            </div>
+            <h3>Результат:</h3>
+            <div class="result-box" id="decode-result">Здесь появится результат декодирования...</div>
+        </div>
+
+        <!-- Вкладка Тренажёр -->
+        <div id="trainer" class="tab-content">
+            <h2>Тренажёр ОЦБК</h2>
+            <div class="trainer-controls">
+                <label class="checkbox-label">
+                    <input type="radio" name="trainer-mode" value="encode" checked />
+                    Кодирование (число → буквы)
+                </label>
+                <label class="checkbox-label">
+                    <input type="radio" name="trainer-mode" value="decode" />
+                    Декодирование (буквы → число)
+                </label>
+            </div>
+            <div class="task-display" id="task-display">
+                Нажмите "Новое задание" для начала тренировки
+            </div>
+            <div class="trainer-controls">
+                <button onclick="newTask()">🔄 Новое задание</button>
+                <button onclick="checkAnswer()">✓ Проверить</button>
+                <button class="secondary" onclick="showAnswer()">👁 Показать ответ</button>
+            </div>
+            <div class="input-group">
+                <input type="text" id="trainer-answer" placeholder="Ваш ответ" />
+            </div>
+            <div id="trainer-result" style="margin-bottom: 20px; font-size: 1.2em;"></div>
+            <div class="stats" id="trainer-stats">
+                Правильно: 0 / Всего: 0 (0%)
+            </div>
+        </div>
+
+        <!-- Вкладка Помощь -->
+        <div id="help" class="tab-content">
+            <h2>Справка по системе ОЦБК</h2>
+            <div class="help-section">
+                <h3>🎯 Назначение</h3>
+                <p>Система для запоминания чисел путём преобразования их в слова.</p>
+
+                <h3>📊 Таблица соответствий</h3>
+                <ul>
+                    <li>Каждая цифра имеет две буквы (две колонки)</li>
+                    <li>Колонка 1 — интуитивная (основана на лингвистической ассоциации)</li>
+                    <li>Колонка 2 — компенсационная (оптимизирована по частотности)</li>
+                </ul>
+
+                <h3>🔢 Правила кодирования</h3>
+                <ul>
+                    <li>Игнорируются все гласные, Ь, Ъ, Й</li>
+                    <li>Порядок сохраняется строго слева направо</li>
+                    <li>Можно использовать любую из двух колонок для каждой цифры</li>
+                    <li>Гибкость группировки: 412 = ЧРД → очередь, чердак, чреда</li>
+                </ul>
+
+                <h3>🔤 Правила декодирования</h3>
+                <ul>
+                    <li>Из текста извлекаются только согласные из таблицы ОЦБК</li>
+                    <li>Остальные буквы игнорируются</li>
+                    <li>Пример: «школа жизни» → ШКЛЖЗН → 646790</li>
+                </ul>
+
+                <h3>💡 Советы по запоминанию</h3>
+                <ul>
+                    <li>Создавайте яркие, абсурдные образы</li>
+                    <li>Используйте действие и цвет в образах</li>
+                    <li>Практикуйтесь ежедневно по 10-15 минут</li>
+                    <li>Начинайте с коротких чисел (2-3 цифры)</li>
+                </ul>
+
+                <h3>📱 Применение</h3>
+                <p>Используйте систему для запоминания номеров телефонов, дат, годов, паролей, адресов и номеров карт.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Таблица ОЦБК
+        const OCBK_TABLE = {
+            '0': {col1: 'Н', col2: 'Ф', anchor: 'Ноль → Начало / Форма кольца'},
+            '1': {col1: 'Р', col2: 'Ц', anchor: 'Раз → один / Цель (фокус на одном)'},
+            '2': {col1: 'Д', col2: 'Б', anchor: 'Два / Близнецы (Б-Б)'},
+            '3': {col1: 'Т', col2: 'Щ', anchor: 'Три черты / Щ три зубца + черта'},
+            '4': {col1: 'Ч', col2: 'К', anchor: 'Четыре угла / Каркас'},
+            '5': {col1: 'П', col2: 'Г', anchor: 'Пять пальцев / Горсть'},
+            '6': {col1: 'Ш', col2: 'Л', anchor: 'Шесть линий / Лесенка (6 ступеней)'},
+            '7': {col1: 'С', col2: 'Ж', anchor: 'Семь дней / Жизнь (неделя)'},
+            '8': {col1: 'В', col2: 'Х', anchor: 'Восьмёрка / Х (перекрёстье двух колец)'},
+            '9': {col1: 'З', col2: 'М', anchor: 'Зеркальная 9 / Максимум цифры'}
+        };
+
+        // Обратная карта
+        const REVERSE_MAP = {};
+        for (const [digit, data] of Object.entries(OCBK_TABLE)) {
+            REVERSE_MAP[data.col1] = digit;
+            REVERSE_MAP[data.col2] = digit;
+        }
+
+        // Гласные и игнорируемые
+        const VOWELS = new Set('аеёиоуыэюяАЕЁИОУЫЭЮЯ');
+        const IGNORED = new Set('ьъйЬЪЙ');
+
+        // Переключение вкладок
+        function showTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // Заполнение таблицы
+        function fillTable() {
+            const tbody = document.getElementById('ocbk-table-body');
+            for (const [digit, data] of Object.entries(OCBK_TABLE)) {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td><strong>${digit}</strong></td>
+                    <td>${data.col1}</td>
+                    <td>${data.col2}</td>
+                    <td>${data.anchor}</td>
+                `;
+                tbody.appendChild(row);
+            }
+        }
+
+        // Кодирование
+        function doEncode() {
+            const input = document.getElementById('encode-input').value.trim();
+            const useCol1 = document.getElementById('use-col1').checked;
+            const useCol2 = document.getElementById('use-col2').checked;
+
+            if (!input) {
+                document.getElementById('encode-result').textContent = '⚠️ Введите число!';
+                return;
+            }
+
+            if (!/^\d+$/.test(input)) {
+                document.getElementById('encode-result').textContent = '❌ Введите только цифры!';
+                return;
+            }
+
+            if (!useCol1 && !useCol2) {
+                document.getElementById('encode-result').textContent = '⚠️ Выберите хотя бы одну колонку!';
+                return;
+            }
+
+            let result = `Число: ${input}\n`;
+            result += '-'.repeat(50) + '\n';
+
+            // Соответствие цифр
+            const mapping = [];
+            for (const d of input) {
+                const data = OCBK_TABLE[d];
+                const options = [];
+                if (useCol1) options.push(data.col1);
+                if (useCol2) options.push(data.col2);
+                mapping.push(`${d} → ${options.join('/')}`);
+            }
+            result += `Соответствие: ${mapping.join(' | ')}\n\n`;
+
+            // Генерация комбинаций
+            const combinations = [];
+            for (const d of input) {
+                const data = OCBK_TABLE[d];
+                const opts = [];
+                if (useCol1) opts.push(data.col1);
+                if (useCol2) opts.push(data.col2);
+                combinations.push(opts);
+            }
+
+            const allVariants = cartesianProduct(combinations);
+            result += `Возможные варианты (${allVariants.length}):\n`;
+            
+            const displayCount = Math.min(allVariants.length, 20);
+            for (let i = 0; i < displayCount; i++) {
+                result += `${i + 1}. ${allVariants[i].join('')}\n`;
+            }
+            
+            if (allVariants.length > 20) {
+                result += `... и ещё ${allVariants.length - 20} вариантов`;
+            }
+
+            document.getElementById('encode-result').textContent = result;
+        }
+
+        // Декартово произведение
+        function cartesianProduct(arrays) {
+            return arrays.reduce((acc, curr) => {
+                return acc.flatMap(x => curr.map(y => [...x, y]));
+            }, [[]]);
+        }
+
+        function clearEncode() {
+            document.getElementById('encode-input').value = '';
+            document.getElementById('encode-result').textContent = 'Здесь появится результат кодирования...';
+        }
+
+        // Декодирование
+        function doDecode() {
+            const input = document.getElementById('decode-input').value.trim();
+
+            if (!input) {
+                document.getElementById('decode-result').textContent = '⚠️ Введите текст!';
+                return;
+            }
+
+            let result = `Текст: ${input}\n`;
+            result += '-'.repeat(50) + '\n';
+
+            const consonants = [];
+            const detailed = [];
+
+            for (const char of input) {
+                if (REVERSE_MAP[char]) {
+                    consonants.push(char);
+                    detailed.push(`${char}→${REVERSE_MAP[char]}`);
+                } else if (!VOWELS.has(char) && !IGNORED.has(char) && /[а-яА-Я]/.test(char)) {
+                    detailed.push(`${char}→[нет в таблице]`);
+                } else if (VOWELS.has(char) || IGNORED.has(char)) {
+                    detailed.push(`${char}→[игнор]`);
+                } else {
+                    detailed.push(`${char}→[спецсимвол]`);
+                }
+            }
+
+            result += `Подробный разбор: ${detailed.join(' | ')}\n\n`;
+
+            if (consonants.length > 0) {
+                const code = consonants.map(c => REVERSE_MAP[c]).join('');
+                result += `Извлечённые согласные: ${consonants.join('')}\n`;
+                result += `Код: ${code}`;
+            } else {
+                result += 'Нет букв из таблицы ОЦБК в тексте.';
+            }
+
+            document.getElementById('decode-result').textContent = result;
+        }
+
+        function clearDecode() {
+            document.getElementById('decode-input').value = '';
+            document.getElementById('decode-result').textContent = 'Здесь появится результат декодирования...';
+        }
+
+        // Тренажёр
+        let currentTask = null;
+        let currentAnswer = null;
+        let correctCount = 0;
+        let totalCount = 0;
+
+        function newTask() {
+            const mode = document.querySelector('input[name="trainer-mode"]:checked').value;
+            const taskDisplay = document.getElementById('task-display');
+            document.getElementById('trainer-answer').value = '';
+            document.getElementById('trainer-result').textContent = '';
+
+            if (mode === 'encode') {
+                const numDigits = Math.floor(Math.random() * 5) + 2;
+                let number = '';
+                for (let i = 0; i < numDigits; i++) {
+                    number += Math.floor(Math.random() * 10).toString();
+                }
+                currentTask = number;
+                taskDisplay.textContent = `Закодируйте число: ${number}`;
+                
+                let answer = '';
+                for (const d of number) {
+                    answer += OCBK_TABLE[d].col1;
+                }
+                currentAnswer = answer;
+            } else {
+                const numLetters = Math.floor(Math.random() * 5) + 2;
+                let letters = '';
+                for (let i = 0; i < numLetters; i++) {
+                    const digit = Math.floor(Math.random() * 10).toString();
+                    const useCol1 = Math.random() < 0.5;
+                    letters += useCol1 ? OCBK_TABLE[digit].col1 : OCBK_TABLE[digit].col2;
+                }
+                currentTask = letters;
+                taskDisplay.textContent = `Декодируйте: ${letters}`;
+                
+                let answer = '';
+                for (const letter of letters) {
+                    answer += REVERSE_MAP[letter] || '?';
+                }
+                currentAnswer = answer;
+            }
+        }
+
+        function checkAnswer() {
+            if (!currentTask) {
+                alert('Сначала создайте задание!');
+                return;
+            }
+
+            const userAnswer = document.getElementById('trainer-answer').value.trim().toUpperCase();
+            if (!userAnswer) {
+                alert('Введите ответ!');
+                return;
+            }
+
+            totalCount++;
+            const mode = document.querySelector('input[name="trainer-mode"]:checked').value;
+            const resultDiv = document.getElementById('trainer-result');
+
+            let isCorrect = false;
+
+            if (mode === 'encode') {
+                const expectedChars = [];
+                for (const d of currentTask) {
+                    expectedChars.push([OCBK_TABLE[d].col1, OCBK_TABLE[d].col2]);
+                }
+
+                if (userAnswer.length === expectedChars.length) {
+                    isCorrect = true;
+                    for (let i = 0; i < userAnswer.length; i++) {
+                        if (!expectedChars[i].includes(userAnswer[i])) {
+                            isCorrect = false;
+                            break;
+                        }
+                    }
+                }
+            } else {
+                isCorrect = userAnswer === currentAnswer;
+            }
+
+            if (isCorrect) {
+                correctCount++;
+                resultDiv.innerHTML = '<span class="result-correct">✅ Правильно!</span>';
+            } else {
+                resultDiv.innerHTML = `<span class="result-wrong">❌ Ошибка. Правильный ответ: ${currentAnswer}</span>`;
+            }
+
+            updateStats();
+        }
+
+        function showAnswer() {
+            if (!currentTask) {
+                alert('Сначала создайте задание!');
+                return;
+            }
+            document.getElementById('trainer-result').innerHTML = 
+                `<span style="color: #667eea;">Правильный ответ: ${currentAnswer}</span>`;
+        }
+
+        function updateStats() {
+            const percentage = totalCount > 0 ? (correctCount / totalCount * 100).toFixed(1) : 0;
+            document.getElementById('trainer-stats').textContent = 
+                `Правильно: ${correctCount} / Всего: ${totalCount} (${percentage}%)`;
+        }
+
+        // Инициализация
+        fillTable();
+    </script>
+</body>
+</html>
